@@ -26,7 +26,7 @@ button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;back
 </head>
 <body>
 <form id="mau" autocomplete="off">
-  <div><h1>Văn thư số hóa</h1><p id="tenCty"></p></div>
+  <h1>Văn thư số hóa</h1>
   <div class="thu" id="baoThu">Bản chạy thử: chưa kiểm tra tài khoản. Gõ một tên bất kỳ rồi bấm <b>Đăng nhập</b>. Đừng gõ mật khẩu thật.</div>
   <label>Tài khoản<input id="tk" type="text" autocomplete="username" required maxlength="40"></label>
   <label>Mật khẩu<input id="mk" type="password" autocomplete="off"></label>
@@ -36,7 +36,6 @@ button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;back
 </form>
 <script>
 'use strict';
-document.getElementById('tenCty').textContent = CAU_HINH.TEN_DAY_DU || CAU_HINH.TEN_CONG_TY;
 if (CAU_HINH.MAY_CHU) document.getElementById('baoThu').hidden = true;
 document.getElementById('mau').addEventListener('submit', function (e) {
   e.preventDefault();

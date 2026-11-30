@@ -95,7 +95,7 @@ function napThongKeAi(ep) {
   return goiAi('thongKeNgay').then(function (d) { AI.tkDu = d; veThongKeAi(d); veTienDo(); }, function (e) { $('#aiTk').innerHTML = '<div class="loi">' + esc(e.message) + '</div>'; });
 }
 function veThongKeAi(d) {
-  var ten = {}; (AI.du ? AI.du.dong : []).forEach(function (r) { ten[String(r.dong)] = r.phong + ' ' + r.congTy; });
+  var ten = {}; (AI.du ? AI.du.dong : []).forEach(function (r) { ten[String(r.dong)] = ghepDonVi(r.phong, r.congTy); });
   var ngay = {};
   d.theoNgay.forEach(function (e) { (ngay[e.ngay] = ngay[e.ngay] || { dong: [], file: 0, loi: 0, vb: 0, lo: 0, usd: 0, giay: 0, dau: '', cuoi: '' });
     var x = ngay[e.ngay]; x.dong.push(e); x.file += e.fileXong; x.loi += e.fileLoi; x.vb += e.vanBan; x.lo += e.lo; x.usd += e.chiPhi; x.giay += e.giay;
@@ -249,7 +249,12 @@ function kiemCho(d) {
 
 /* ---------- Tiến độ: một khung trạng thái chung, số liệu, rồi từng thư mục theo nhóm ---------- */
 var TEN_PHONG_AI = CAU_HINH.PHONG;
-function oChon(ds) { return ds.map(function (x) { return '<option value="' + esc(x) + '">' + esc(CAU_HINH.PHONG[x] || x) + '</option>'; }).join(''); }
+/** Ô chọn đơn vị trong hộp thoại; chỉ có 1 đơn vị thì giấu đi. */
+function oDonVi() {
+  return NHIEU_DON_VI ? '<label>Đơn vị<select class="o" id="hopCongTy">' + oChon(CAU_HINH.DON_VI) + '</select></label>'
+    : '<input type="hidden" id="hopCongTy" value="' + esc(CAU_HINH.DON_VI[0]) + '">';
+}
+function oChon(ds) { return ds.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join(''); }
 var NHAN_TT = { gui: 'Đang gửi lệnh', chay: 'Đang đọc', cho: 'Xếp hàng', nghi: 'Hết lượt AI', ngat: 'Bị ngắt', dung: 'Tạm dừng', xong: 'Đã đọc xong' };
 /** "2026-11-28 21:01:29" (giờ VN) -> mốc thời gian; không đọc được thì 0. */
 function msVn(s) { return Date.parse(String(s || '').slice(0, 19).replace(' ', 'T') + '+07:00') || 0; }
@@ -259,7 +264,7 @@ function lucAi(ms) {
   var g = new Date(ms + 7 * 3600000).toISOString(), n = g.slice(0, 10), gio = g.slice(11, 16);
   return (n === ngayVnAi(Date.now()) ? 'hôm nay ' : n === ngayVnAi(Date.now() - 86400000) ? 'hôm qua ' : n.slice(8, 10) + '/' + n.slice(5, 7) + ' ') + gio;
 }
-function tenGon(r) { return r.phong + ' · ' + r.congTy; }
+function tenGon(r) { return ghepDonVi(r.phong, r.congTy); }
 /** Hai thư mục cùng phòng, cùng công ty thì ghi thêm đuôi thư mục (hoặc số dòng) để khỏi nhầm. */
 function phuTen(d, r) {
   var t = (d.thuMucCoSan || []).filter(function (x) { return x.id === r.thuMuc; })[0];
@@ -381,7 +386,7 @@ function theThuMuc(d, r) {
     ['File đọc lỗi (đã thử 2 lần)', so(r.soLoi)], ['Bảng kết quả', r.tab], ['Số đợt đã chạy', so(r.soLan) + ' đợt, ' + NF2.format(r.tongPhut) + ' phút'], ['Token vào / ra', tok(r.tokVao) + ' / ' + tok(r.tokRa)],
     ['Đếm file lúc', r.demLuc ? lucAi(msVn(r.demLuc)) : 'chưa đếm'], ['Thông báo cuối', r.ketQuaCuoi ? r.ketQuaCuoi.slice(0, 300) + (r.ketQuaCuoi.length > 300 ? '…' : '') : '—'], ['Ghi chú', r.ghiChu || '—']];
   return '<article class="ai-tm ' + tt + (AI.vuaXong && AI.vuaXong.dong === r.dong && Date.now() - AI.vuaXong.luc < 1600 ? ' vua-xong' : '') + '"><div class="ai-tm-chu">' +
-    '<div class="ai-tm-ten"><h3>' + esc((TEN_PHONG_AI[r.phong] || r.phong) + ' · ' + r.congTy) + '</h3><span class="ai-pill ' + tt + '">' + (tt === 'dung' && !r.daXong ? 'Chưa chạy' : NHAN_TT[tt]) + '</span>' +
+    '<div class="ai-tm-ten"><h3>' + esc(ghepDonVi(TEN_PHONG_AI[r.phong] || r.phong, r.congTy)) + '</h3><span class="ai-pill ' + tt + '">' + (tt === 'dung' && !r.daXong ? 'Chưa chạy' : NHAN_TT[tt]) + '</span>' +
     (tp === null || tt === 'xong' ? '' : tp.length ? '<span class="ai-chip tp">Có thể tốn tiền</span>' : '<span class="ai-chip mp">Miễn phí</span>') + (phu ? '<small>' + esc(phu) + '</small>' : '') + '</div>' +
     '<div class="ai-tien"><i style="width:' + t.pt + '%"></i></div>' +
     '<div class="ai-tm-so"><span>' + chuFile(r) + '</span><span><b>' + so(r.soVb) + '</b> văn bản</span>' + (bq ? '<span><button type="button" data-ai="boQua" data-dong="' + r.dong + '">' + so(bq) + ' file bỏ qua (quá giới hạn)</button>' + (chung ? ' — tính chung ' + chung + ' thư mục cùng phòng' : '') + '</span>' : '') +
@@ -520,7 +525,7 @@ function hopThuLink() {
   moHopAi('<h3>Thử file từ link Drive</h3>' +
     '<label>Link file PDF trên Drive<input class="o" id="hopLink" placeholder="https://drive.google.com/file/d/…/view"></label>' +
     '<div class="goi-y">File phải được chia sẻ quyền Xem cho tài khoản máy của hệ thống. Kết quả thử ghi riêng, không đụng kết quả của các phòng.</div>' +
-    '<div class="luoi2"><label>Công ty<select class="o" id="hopCongTy">' + oChon(CAU_HINH.DON_VI) + '</select></label>' +
+    '<div class="luoi2">' + oDonVi() + '' +
     '<label>Phòng<select class="o" id="hopPhong">' + oChon(Object.keys(CAU_HINH.PHONG)) + '</select></label></div>' +
     '<label>Model' + chonModelHtml('hopModel', AI.du.modelMacDinh) + '</label>' +
     '<div class="uoc">Mất khoảng 30–90 giây · ước tính ' + (uocPhiFile(AI.du.modelMacDinh) != null ? usd(uocPhiFile(AI.du.modelMacDinh)) : '—') + '</div>' +
@@ -579,7 +584,7 @@ function hopThem() {
     '<label>Thư mục Drive' + chonSan + '</label>' +
     '<label id="hopNhanLink" hidden>Link thư mục Drive<input class="o" id="hopThuMuc" placeholder="https://drive.google.com/drive/folders/…"></label>' +
     '<div class="goi-y">Thư mục phải được chia sẻ quyền Xem cho tài khoản máy của hệ thống (kể cả thư mục con).</div>' +
-    '<div class="luoi2"><label>Công ty<select class="o" id="hopCongTy">' + oChon(CAU_HINH.DON_VI) + '</select></label>' +
+    '<div class="luoi2">' + oDonVi() + '' +
     '<label>Phòng<select class="o" id="hopPhong">' + oChon(Object.keys(CAU_HINH.PHONG)) + '</select></label></div>' +
     oSoFile(null, AI.du.soFileToiDa) +
     chonKhoaHtml((AI.khoa || []).filter(function (k) { return k.bat && k.goi !== 'tra_phi'; }).map(function (k) { return k.ten; })) +
@@ -623,7 +628,7 @@ function dichCanh(s) { return String(s || '').split(';').map(function (x) { retu
 function moKetQuaAi(r, locTT) {
   $('#aiTienDo').hidden = true;
   $('#aiLocTT').value = locTT || ''; $('#aiLocCB').value = ''; $('#aiLocQ').value = '';
-  AI.kq = { tab: r.tab, ten: r.phong + ' · ' + r.congTy, trang: 1 };
+  AI.kq = { tab: r.tab, ten: tenGon(r), trang: 1 };
   $('#aiMucKq').hidden = false;
   $('#aiTieuDeKq').textContent = 'Kết quả đọc · ' + AI.kq.ten;
   $('#aiBaoCao').innerHTML = '<button class="btn nho" type="button" id="aiNutBaoCao">Xem số liệu tổng hợp (mất khoảng một phút)</button>';

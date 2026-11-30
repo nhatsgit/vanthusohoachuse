@@ -17,9 +17,9 @@ Vào **Settings → Pages → Build and deployment**, chọn **Deploy from a bra
 
 Mở bằng một máy chủ tĩnh bất kỳ trong thư mục này, ví dụ `npx serve .`.
 
-## Đổi tên công ty, phòng ban
+## Đổi phòng ban
 
-Sửa `cauhinh.js`.
+Sửa `cauhinh.js`. Trang cố ý không ghi tên công ty và không có logo.
 
 ## Khi làm thật
 

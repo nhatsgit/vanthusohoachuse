@@ -32,7 +32,7 @@
     };
   }
   top.innerHTML = '<button type="button" class="ck-burger" id="ckBurger" aria-label="Mở menu" title="Mở menu">' + svg('menu') + '</button>' +
-    '<a class="ck-hieu" href="index.html"><b>' + esc(CAU_HINH.TEN_CONG_TY) + '</b></a>' +
+    '<a class="ck-hieu" href="index.html"><b>Văn thư số hóa</b></a>' +
     '<nav class="ck-vet" id="ckVet" aria-label="Đường dẫn"></nav>' +
     (CAU_HINH.MAY_CHU ? '<span style="margin-left:auto"></span>' : '<span class="vtm-mau">Bản thử<b> · dữ liệu giả</b></span>') +
     '<span class="vtm-nguoi"><span>' + esc(nguoi) + '</span><button type="button" id="nutRa">Đăng xuất</button></span>';

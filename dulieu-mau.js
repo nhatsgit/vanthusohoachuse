@@ -14,10 +14,9 @@
   function tien(n) { return n.toLocaleString('vi-VN') + ' VND'; }
 
   /* ---------- văn bản giả ---------- */
-  var DOI_TAC = ['Công ty Mẫu An Phát', 'Công ty Mẫu Bình Minh', 'Công ty Mẫu Hoà Hưng', 'Công ty Mẫu Tân Tiến', 'Cửa hàng Mẫu Số 5'];
+  var DOI_TAC = ['Đối tác A', 'Đối tác B', 'Đối tác C', 'Đối tác D', 'Đối tác E'];
   var NGUOI = ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C', 'Phạm Thị D'];
-  var VIEC = ['mua phân bón cho vườn cây', 'sửa chữa đường lô cao su', 'thu mua mủ nguyên liệu', 'bảo trì dây chuyền chế biến', 'cung cấp bao bì đóng gói mủ', 'tái canh vườn cây', 'kiểm định chất lượng mủ', 'sửa chữa nhà làm việc'];
-  var DON_VI_MAU = 'Đơn vị Mẫu';
+  var VIEC = ['mua văn phòng phẩm', 'thuê xe đưa đón nhân viên', 'sửa chữa nhà kho', 'cung cấp máy tính', 'bảo trì máy phát điện', 'mua vật tư sản xuất', 'vệ sinh văn phòng', 'lắp đặt camera'];
   var LOAI = [
     ['Công văn', 'CV', 'V/v đề nghị phối hợp {viec}', 0], ['Quyết định', 'QĐ', 'Quyết định phê duyệt kế hoạch {viec}', 0], ['Tờ trình', 'TTr', 'Tờ trình xin chủ trương {viec}', 1],
     ['Thông báo', 'TB', 'Thông báo lịch {viec}', 0], ['Hợp đồng', 'HĐ', 'Hợp đồng {viec}', 1], ['Biên bản', 'BB', 'Biên bản nghiệm thu {viec}', 1],
@@ -26,10 +25,10 @@
   function vanBan(phong, i, loai, viec, doiTac, nam, thang, ngay) {
     var coTien = loai[3] && ngau(5) > 0, so = coTien ? (ngau(900) + 12) * 150000 : 0;
     var mauSo = (i % 11 === 7) ? '' : hai(ngau(60) + 1) + '/' + nam + '/' + loai[1] + '-' + phong;
-    var noiBan = loai[1] === 'HD' || loai[1] === 'HĐ' ? doiTac : DON_VI_MAU;
+    var noiBan = loai[1] === 'HD' || loai[1] === 'HĐ' ? doiTac : 'Đơn vị';
     return {
       loai: loai[0], soKyHieu: mauSo, ngayIso: nam + '-' + hai(thang) + '-' + hai(ngay), nam: nam, ngay: hai(ngay) + '/' + hai(thang) + '/' + nam,
-      trichYeu: loai[2].replace('{viec}', viec) + ' (mẫu)', coQuan: noiBan, doiTacB: noiBan === doiTac ? DON_VI_MAU : (loai[3] ? doiTac : ''),
+      trichYeu: loai[2].replace('{viec}', viec) + ' (mẫu)', coQuan: noiBan, doiTacB: noiBan === doiTac ? 'Đơn vị' : (loai[3] ? doiTac : ''),
       giaTri: so ? tien(so) : '', tienSo: so, nguoiKy: chon(NGUOI)
     };
   }
@@ -70,7 +69,7 @@
     dongMau(3, PHONG[1] || PHONG[0], 'Chạy', 860, 2400, { dangKhoa: true }),
     dongMau(4, PHONG[2] || PHONG[0], 'Chạy', 120, 640),
     dongMau(5, PHONG[3] || PHONG[0], 'Dừng', 0, 310)
-  ].slice(0, PHONG.length).concat(PHONG.slice(4).map(function (p, i) { return dongMau(6 + i, p, 'Dừng', 0, 180 + i * 95); }));
+  ].slice(0, PHONG.length);
   var NK = [], lucDoc = Date.now(), soLo = 0;
   function ghiNhatKy(r, soFile, giay, luc, ghiChu) {
     soLo++;
@@ -106,7 +105,7 @@
   function tongQuan() {
     return { dong: DONG.map(function (r) { return Object.assign({}, r); }), nhatKy: NK.slice(),
       modelChoPhep: [{ ma: 'tu-dong', ghiChu: '', gia: null }].concat(MODEL.map(function (m) { return { ma: m, ghiChu: '', gia: { vao: 0.25, ra: 1.5 } }; })),
-      thuMucCoSan: PHONG.map(function (p) { var r = DONG.filter(function (x) { return x.thuMuc === 'thu-muc-mau-' + p; })[0]; return { ma: p + '_' + DV, id: 'thu-muc-mau-' + p, phong: p, congTy: DV, tab: 'KQ_' + p, dong: r ? r.dong : null }; }),
+      thuMucCoSan: PHONG.map(function (p) { var r = DONG.filter(function (x) { return x.thuMuc === 'thu-muc-mau-' + p; })[0]; return { ma: ghepDonVi(p, DV), id: 'thu-muc-mau-' + p, phong: p, congTy: DV, tab: 'KQ_' + p, dong: r ? r.dong : null }; }),
       canMa: false, modelMacDinh: 'tu-dong', nganSachMacDinh: 10, soFileToiDa: 100000, docLuc: gioVn() };
   }
   function dongKetQua(tab) {
@@ -187,7 +186,7 @@
       return { thongBao: 'Đã thêm thư mục' };
     },
     xoa: function (p) { DONG.splice(DONG.indexOf(timDong(p.dong)), 1); return { thongBao: 'Đã xoá' }; },
-    demFile: function (p) { var r = timDong(p.dong); r.demLuc = gioVn(); return { tongDrive: r.tongDrive, thongBao: r.phong + ' · ' + r.congTy + ': ' + r.tongDrive + ' file PDF trong thư mục' }; },
+    demFile: function (p) { var r = timDong(p.dong); r.demLuc = gioVn(); return { tongDrive: r.tongDrive, thongBao: ghepDonVi(r.phong, r.congTy) + ': ' + r.tongDrive + ' file PDF trong thư mục' }; },
     quetMoi: function (p) {
       var r = timDong(p.dong), moi = 8 + (r.dong * 7) % 23;
       r.tongDrive += moi; r.demLuc = gioVn();

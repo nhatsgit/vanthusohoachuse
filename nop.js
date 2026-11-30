@@ -84,7 +84,7 @@
         return goi({ lenh: 'lienKet', congTy: ct, phong: pb, link: link }).then(function (d) {
           d.boQua.forEach(function (b) { N.bao.push({ loai: 'nhac', chu: b.ten + ': ' + b.lyDo }); });
           if (d.conLai) N.bao.push({ loai: 'nhac', chu: 'Còn ' + d.conLai + ' file trong thư mục chưa nhận (mỗi lần ' + N.du.gioiHan.moiLan + ' file). Gửi lại link để nhận tiếp.' });
-          if (d.them.length) N.bao.push({ loai: 'ok', chu: 'Đã chép ' + d.them.length + ' file vào thư mục ' + pb + ' · ' + ct });
+          if (d.them.length) N.bao.push({ loai: 'ok', chu: 'Đã chép ' + d.them.length + ' file vào thư mục ' + ghepDonVi(pb, ct) });
           d.them.forEach(function (x) { xepDoc(x.ma); });
         }).catch(function (e) { hong.push(link); N.bao.push({ loai: 'loi', chu: e.message }); });
       });
@@ -94,8 +94,8 @@
   /* ---------- vẽ ---------- */
   function chonPv() {
     var ct = CAU_HINH.DON_VI, pb = Object.keys(CAU_HINH.PHONG);
-    var o = function (id, nhan, ds, v) { return '<label class="nop-nhan">' + nhan + '<select class="o" id="' + id + '"><option value="">Chọn…</option>' + ds.map(function (x) { return '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + (CAU_HINH.PHONG[x] || x) + '</option>'; }).join('') + '</select></label>'; };
-    return o('nopCt', 'Công ty', ct, N.ct) + o('nopPb', 'Phòng', pb, N.pb);
+    var o = function (id, nhan, ds, v) { return '<label class="nop-nhan">' + nhan + '<select class="o" id="' + id + '"><option value="">Chọn…</option>' + ds.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>'; };
+    return (NHIEU_DON_VI ? o('nopCt', 'Đơn vị', ct, N.ct) : '') + o('nopPb', 'Phòng', pb, N.pb);
   }
   function veGui() {
     if (!N.du) return '<p class="nop-ghi">' + (N.loi ? 'Không kết nối được máy chủ: ' + esc(N.loi) + ' <button type="button" class="nut" data-nop="tailai">Thử lại</button>' : 'Đang kết nối…') + '</p>';
@@ -104,8 +104,8 @@
       var lyDo = N.du.cauHinh.map(function (x) { return x.lyDo; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
       return '<div class="nop-canh"><b>Chưa nộp được:</b> ' + esc(lyDo.join('; ')) + '. Người quản lý bộ nhớ dùng chung cần cấp cho <code>' + esc(N.du.emailMay) + '</code> quyền <b>Người đóng góp</b> ở thư mục nhận file. <button type="button" class="nut" data-nop="tailai">Kiểm tra lại</button></div>';
     }
-    if (!p) return '<p class="nop-ghi">Chọn công ty và phòng để nộp.</p>';
-    if (!p.sanSang) return '<div class="nop-canh">Phòng ' + esc(N.pb) + ' · ' + esc(N.ct) + ' chưa nhận file được: ' + esc(p.lyDo) + '.</div>';
+    if (!p) return '<p class="nop-ghi">' + (NHIEU_DON_VI ? 'Chọn đơn vị và phòng để nộp.' : 'Chọn phòng để nộp.') + '</p>';
+    if (!p.sanSang) return '<div class="nop-canh">Phòng ' + esc(ghepDonVi(N.pb, N.ct)) + ' chưa nhận file được: ' + esc(p.lyDo) + '.</div>';
     var tab = '<div class="seg" role="group" aria-label="Cách nộp"><button type="button" class="' + (N.cach === 'may' ? 'chon' : '') + '" data-cach="may">Từ máy</button><button type="button" class="' + (N.cach === 'link' ? 'chon' : '') + '" data-cach="link">Gửi link Drive</button></div>';
     var than = N.cach === 'may'
       ? '<label class="nop-tha" id="nopTha"><b>Kéo thả file PDF vào đây</b><span>hoặc bấm để chọn file · tối đa ' + N.du.gioiHan.moiLan + ' file mỗi lần, mỗi file dưới ' + N.du.gioiHan.mb + ' MB</span><input type="file" id="nopFile" accept="application/pdf,.pdf" multiple></label>'
@@ -116,7 +116,7 @@
   }
   function veTai() {
     return N.tai.map(function (x, i) {
-      return '<div class="nop-tai"><span class="ten">' + esc(x.f.name) + ' <small>' + mb(x.f.size / 1048576) + ' · ' + esc(x.pb + ' · ' + x.ct) + '</small></span>' +
+      return '<div class="nop-tai"><span class="ten">' + esc(x.f.name) + ' <small>' + mb(x.f.size / 1048576) + ' · ' + esc(ghepDonVi(x.pb, x.ct)) + '</small></span>' +
         (x.tt === 'dang' ? '<span data-pt="' + i + '">' + x.pt + '%</span>' : x.tt === 'loi' ? '<span class="nop-loi">' + esc(x.loi) + '</span><button type="button" class="nut" data-tailai="' + i + '">Thử lại</button><button type="button" class="nut" data-bo="' + i + '">Bỏ</button>' : '<span>Chờ tải</span>') + '</div>';
     }).join('');
   }
@@ -140,7 +140,7 @@
       var dang = N.dangDoc === d.ma, cho = N.hang.indexOf(d.ma) >= 0, tt = dang ? 'Đang đọc' : d.trangThai, ma = esc(d.ma);
       var nut = tt === 'Đã đọc' ? '<button type="button" class="nut" data-xem="' + ma + '" aria-expanded="' + (N.mo === d.ma) + '">' + (N.mo === d.ma ? 'Đóng' : 'Xem kết quả') + '</button>'
         : /Chờ đọc|Chờ lượt|Lỗi|Đang đọc/.test(tt) && !dang && !cho ? '<button type="button" class="nut" data-doc="' + ma + '">' + (tt === 'Lỗi' ? 'Đọc lại' : 'Đọc') + '</button>' : '';
-      return '<div class="nop-dong"><div class="ten"><a href="' + linkXem(d.fileId) + '" target="_blank" rel="noopener">' + esc(d.ten) + '</a><small>' + esc(d.luc.slice(8, 10) + '/' + d.luc.slice(5, 7) + ' ' + d.luc.slice(11, 16)) + ' · ' + esc(d.phong + ' · ' + d.congTy) + ' · ' + esc(d.nguon) + ' · ' + mb(d.mb) + '</small>' +
+      return '<div class="nop-dong"><div class="ten"><a href="' + linkXem(d.fileId) + '" target="_blank" rel="noopener">' + esc(d.ten) + '</a><small>' + esc(d.luc.slice(8, 10) + '/' + d.luc.slice(5, 7) + ' ' + d.luc.slice(11, 16)) + ' · ' + esc(ghepDonVi(d.phong, d.congTy)) + ' · ' + esc(d.nguon) + ' · ' + mb(d.mb) + '</small>' +
         (d.ghiChu && !dang ? '<small class="nop-ghichu">' + esc(d.ghiChu) + '</small>' : '') + '</div><span class="nop-tt ' + (cho ? 'cho' : CHIP[tt] || 'cho') + '">' + (cho ? 'Xếp hàng' : esc(tt) + (tt === 'Đã đọc' ? ' · ' + d.soVb + ' văn bản' : '')) + '</span>' + nut + '</div>' + (N.mo === d.ma ? veKetQua(d.ma) : '');
     }).join('') + '</div>';
   }

@@ -32,8 +32,8 @@ var COTS = [
     vb: function (d) { return esc(d.thung || '—'); }, bo: function (g, b) { return esc(b.thung || '—'); } },
   { id: 'file', ten: 'Tên file', rong: 200, an: true, loc: 'Lọc tên file…', gt: function (d) { return d.file; }, sap: function (d) { return d.file; }, lop: 'o-file',
     vb: function (d, x) { return hl(d.file, x.tus); }, bo: function (g, b) { return b.nFile + ' file'; } },
-  { id: 'phong', ten: 'Đơn vị', rong: 110, an: true, loc: 'Lọc đơn vị…', gt: function (d) { return d.cty + ' ' + d.phong; }, sap: function (d) { return d.phong; },
-    vb: function (d) { return esc(d.cty + ' · ' + d.phong); }, bo: function (g, b) { return esc(b.ds[0].cty + ' · ' + b.ds[0].phong); } }
+  { id: 'phong', ten: 'Phòng', rong: 110, an: true, loc: 'Lọc phòng…', gt: function (d) { return d.cty + ' ' + d.phong; }, sap: function (d) { return d.phong; },
+    vb: function (d) { return esc(ghepDonVi(d.phong, d.cty)); }, bo: function (g, b) { return esc(ghepDonVi(b.ds[0].phong, b.ds[0].cty)); } }
 ];
 var COT_MAP = {}; COTS.forEach(function (c) { COT_MAP[c.id] = c; });
 function khac(b, k) { return Array.from(new Set(b.ds.map(function (d) { return d[k]; }).filter(Boolean))); }
@@ -111,7 +111,7 @@ try { var luuPv = (localStorage.getItem('vtm_tc2_pham_vi') || '').split('|'); if
 /** Tải (hoặc lấy lại) dữ liệu của công ty · phòng đang chọn rồi vẽ. Phòng "Tất cả" = ghép dữ liệu các phòng của công ty đó. */
 function nap() {
   var cty = S.cty, tat = S.pb === 'tat', phong = tat ? Object.keys(MA_PHONG) : [S.pb];
-  var khoa = cty + '|' + S.pb, ten = (tat ? 'tất cả phòng' : S.pb) + ' · ' + cty;
+  var khoa = cty + '|' + S.pb, ten = ghepDonVi(tat ? 'tất cả phòng' : S.pb, cty);
   $('#chonCty').value = S.cty; $('#chonPhong').value = S.pb;
   try { localStorage.setItem('vtm_tc2_pham_vi', khoa); } catch (e) {}
   DANG_TAI = khoa;
@@ -360,7 +360,7 @@ function veThanh() {
   if (cumGoc.length) hieu.push('cụm chính xác: ' + cumGoc.map(function (c) { return '“' + c + '”'; }).join(', '));
   var truGoc = (S.q.match(/(^|\s)-\S+/g) || []).map(function (t) { return t.trim().slice(1); });
   if (truGoc.length) hieu.push('loại trừ: ' + truGoc.join(', '));
-  $('#moTa').innerHTML = !KQ.coDuLieu ? 'Chưa có dữ liệu cho công ty này'
+  $('#moTa').innerHTML = !KQ.coDuLieu ? 'Chưa có dữ liệu'
     : esc((S.q ? 'khớp “' + S.q + '” · ' : '') + soLe + ' văn bản lẻ · ' + soBo + ' bộ hồ sơ') + (hieu.length ? ' <span class="hieu">· hiểu ' + hieu.map(esc).join(' · ') + '</span>' : '');
   var sv = S.sap + '|' + S.chieu, sel = $('#sapDt');
   sel.querySelector('[value="lq|-1"]').disabled = P.rong;
@@ -432,7 +432,7 @@ function veBang() {
   $('#than').innerHTML = h;
   $('#rong').hidden = !!nhom.length;
   $('#goiYRong').innerHTML = !nhom.length && KQ.coDuLieu ? veGoiYRong() : '';
-  $('#rongTieuDe').textContent = KQ.coDuLieu ? 'Không có văn bản nào khớp' : 'Chưa có dữ liệu cho công ty này';
+  $('#rongTieuDe').textContent = KQ.coDuLieu ? 'Không có văn bản nào khớp' : 'Chưa có dữ liệu';
   $('#phamVi').textContent = nhom.length ? 'Hiển thị ' + ((S.trang - 1) * CO + 1) + '–' + Math.min(S.trang * CO, nhom.length) + ' / ' + nhom.length + ' dòng (' + KQ.kq.length + ' văn bản) · trang ' + S.trang + '/' + soTrang : '';
   $('#trangTruoc').disabled = S.trang <= 1; $('#trangSau').disabled = S.trang >= soTrang;
   var boTr = trang.filter(function (g) { return g.hs; }), het = boTr.length && boTr.every(function (g) { return laMo(g.hs); });
@@ -571,7 +571,7 @@ function vePhai() {
     return;
   }
   var d = timDoc(S.sel);
-  el.innerHTML = '<div class="the tom"><div style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px"><span class="loai" style="font-size:12px;max-width:100%">' + esc(d.loai) + '</span><span class="tt">' + esc(d.phong + ' · ' + d.cty) + '</span></div><button type="button" class="dong-phai" data-act="dongPhai" aria-label="Đóng thẻ chi tiết" title="Đóng">×</button></div>' +
+  el.innerHTML = '<div class="the tom"><div style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px"><span class="loai" style="font-size:12px;max-width:100%">' + esc(d.loai) + '</span><span class="tt">' + esc(ghepDonVi(d.phong, d.cty)) + '</span></div><button type="button" class="dong-phai" data-act="dongPhai" aria-label="Đóng thẻ chi tiết" title="Đóng">×</button></div>' +
     '<div style="display:flex;align-items:center;gap:6px"><span class="ma" style="font-size:14px">' + esc(d.so || 'Chưa có số hiệu') + '</span>' + nutChep('xem-so', d.so) + '</div>' +
     '<div style="display:flex;gap:8px;align-items:flex-start"><h2 style="flex:1">' + esc(d.trich) + '</h2>' + nutChep('xem-trich', d.trich) + '</div>' +
     dl([['Ngày', hienNgay(d)], ['Cơ quan', d.cq], ['Đối tác', d.doiTac], ['Giá trị', d.gia], ['Hồ sơ', d.hoSo], ['File', d.file]], 'xem-') +
@@ -644,7 +644,7 @@ function popupCT() {
   var nhom = [['Định danh', [['Loại văn bản (cấp 1)', x.loai1], ['Loại chi tiết (cấp 2)', x.loai], ['Số ký hiệu', x.so || '(chưa đọc được)'], ['Ngày ban hành', hienNgay(x)], ['Ngày (ghi trên sheet)', x.ngayGoc && x.ngayGoc !== x.ngayIso && x.ngayGoc !== String(x.nam) ? x.ngayGoc : ''], ['Năm', String(x.nam || '')]].filter(function (r) { return r[0] !== 'Ngày (ghi trên sheet)' || r[1]; })],
     ['Chủ thể', [['Cơ quan ban hành', x.cq], ['Đối tác', x.doiTac]]],
     ['Nội dung', [['Trích yếu', x.trich], ['Giá trị', x.gia]]],
-    ['Lưu trữ', [['Đơn vị', x.cty + ' · Phòng ' + x.phong], ['Tên hồ sơ', x.hoSo], ['Thùng', x.thung], ['File', x.file], ['Số trang', x.soTrang ? x.soTrang + ' trang' : ''], ['Vị trí trong file', x.trangTu ? (x.trangTu === x.trangDen ? 'trang ' + x.trangTu : 'trang ' + x.trangTu + '–' + x.trangDen) : '']]]];
+    ['Lưu trữ', [['Phòng', ghepDonVi(x.phong, x.cty)], ['Tên hồ sơ', x.hoSo], ['Thùng', x.thung], ['File', x.file], ['Số trang', x.soTrang ? x.soTrang + ' trang' : ''], ['Vị trí trong file', x.trangTu ? (x.trangTu === x.trangDen ? 'trang ' + x.trangTu : 'trang ' + x.trangTu + '–' + x.trangDen) : '']]]];
   var than = S.tab === 'tt' ? '<div class="luoi-ct">' + nhom.map(function (g, gi) { return '<section class="nhom-ct"><h3 class="tieu-nho" style="margin:0">' + g[0] + '</h3>' + dl(g[1], 'ct-' + gi + '-') + '</section>'; }).join('') + '</div>'
     : b ? '<div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:15px">' + esc(b.ten) + '</b><span style="font-size:13px;color:var(--chu-4)">Thùng ' + esc(b.thung) + ' · ' + b.ds.length + ' văn bản · ' + soVN(b.soTrang) + ' trang</span>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="nut" data-xn-ca-bo="' + esc(x.id) + '" style="display:inline-flex;align-items:center;gap:6px">' + IC.mat + 'Xem cả bộ</button>' +
@@ -655,7 +655,7 @@ function popupCT() {
     : '<span style="color:var(--chu-3)">Văn bản lẻ — không thuộc bộ hồ sơ nào.</span>';
   return '<div class="phu-nen" data-nen="ct"><div class="hop-thoai" role="dialog" aria-modal="true" aria-label="Chi tiết văn bản" style="max-width:960px">' +
     '<div style="padding:18px 22px 0;display:flex;flex-direction:column;gap:8px" class="ct-tren"><div class="ct-dau" style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">' +
-    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="loai" style="font-size:12px;max-width:100%">' + esc(x.loai) + '</span><span class="tt">' + esc(x.phong + ' · ' + x.cty) + '</span><span class="ma" style="font-size:14px">' + esc(x.so || 'Chưa có số hiệu') + '</span>' + nutChep('ct-so', x.so) + '<span style="font-size:13px;color:var(--chu-4)">' + esc(hienNgay(x)) + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="loai" style="font-size:12px;max-width:100%">' + esc(x.loai) + '</span><span class="tt">' + esc(ghepDonVi(x.phong, x.cty)) + '</span><span class="ma" style="font-size:14px">' + esc(x.so || 'Chưa có số hiệu') + '</span>' + nutChep('ct-so', x.so) + '<span style="font-size:13px;color:var(--chu-4)">' + esc(hienNgay(x)) + '</span></div>' +
     '<div style="display:flex;gap:8px;align-items:flex-start"><h2 style="font-size:20px;line-height:1.35;overflow-wrap:anywhere">' + esc(x.trich) + '</h2>' + nutChep('ct-trich', x.trich) + '</div></div>' +
     '<button type="button" class="nut-vuong" data-act="ctTruoc" aria-label="Văn bản trước"' + (i <= 0 ? ' disabled' : '') + '>‹</button><button type="button" class="nut-vuong" data-act="ctSau" aria-label="Văn bản sau"' + (i < 0 || i >= KQ.kq.length - 1 ? ' disabled' : '') + '>›</button>' +
     '<button type="button" class="nut-dong" data-act="dongCT" aria-label="Đóng">×</button></div>' +
@@ -672,11 +672,11 @@ function popupBo() {
   var dem = function (f) { return Array.from(new Set(b.ds.map(f).filter(Boolean))); };
   var cqs = dem(function (d) { return d.cq; }), dts = dem(function (d) { return d.doiTac; }), loais = dem(function (d) { return d.loai; });
   var gia = b.ds.filter(function (d) { return d.gia; }).map(function (d) { return d.gia; });
-  var nhom = [['Thông tin chung', [['Tên hồ sơ', b.ten], ['Đơn vị', b.ds[0].cty + ' · Phòng ' + b.ds[0].phong], ['Thùng', b.thung], ['Khoảng ngày', ngayBo(b)], ['Số văn bản', b.ds.length + ' văn bản'], ['Tổng số trang', soVN(b.soTrang) + ' trang']]],
+  var nhom = [['Thông tin chung', [['Tên hồ sơ', b.ten], ['Phòng', ghepDonVi(b.ds[0].phong, b.ds[0].cty)], ['Thùng', b.thung], ['Khoảng ngày', ngayBo(b)], ['Số văn bản', b.ds.length + ' văn bản'], ['Tổng số trang', soVN(b.soTrang) + ' trang']]],
     ['Chủ thể & nội dung', [['Cơ quan ban hành', cqs.join('; ')], ['Đối tác', dts.join('; ')], ['Loại văn bản', loais.join('; ')], ['Giá trị ghi trên văn bản', Array.from(new Set(gia)).join('; ')]]]];
   return '<div class="phu-nen" data-nen="boCt"><div class="hop-thoai" role="dialog" aria-modal="true" aria-label="Chi tiết bộ hồ sơ" style="max-width:960px">' +
     '<div style="padding:18px 22px 0;display:flex;flex-direction:column;gap:8px" class="ct-tren"><div class="ct-dau" style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">' +
-    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="nhan-bo" style="font-size:12px;padding:2px 9px">' + IC.thu + 'Bộ hồ sơ · ' + b.ds.length + ' văn bản</span><span class="tt">' + esc(b.ds[0].phong + ' · ' + b.ds[0].cty) + '</span><span style="font-size:13px;color:var(--chu-4)">' + esc(ngayBo(b)) + '</span></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="nhan-bo" style="font-size:12px;padding:2px 9px">' + IC.thu + 'Bộ hồ sơ · ' + b.ds.length + ' văn bản</span><span class="tt">' + esc(ghepDonVi(b.ds[0].phong, b.ds[0].cty)) + '</span><span style="font-size:13px;color:var(--chu-4)">' + esc(ngayBo(b)) + '</span></div>' +
     '<div style="display:flex;gap:8px;align-items:flex-start"><h2 style="font-size:20px;line-height:1.35;overflow-wrap:anywhere">' + esc(b.ten) + '</h2>' + nutChep('boct-ten', b.ten) + '</div></div>' +
     '<button type="button" class="nut-dong" data-act="dongBo" aria-label="Đóng">×</button></div>' +
     '<div class="hang-nut" style="padding-bottom:14px;border-bottom:1px solid var(--vien)"><div class="cum"><button type="button" class="nut chinh nut-xem" data-xn-bo="' + esc(k) + '" title="Xem nhanh cả bộ (' + soVN(b.soTrang) + ' trang)">' + IC.mat + 'Xem cả bộ</button>' +
