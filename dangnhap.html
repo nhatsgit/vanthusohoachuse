@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Bản chạy thử: chặn mọi kết nối ra ngoài. Khi nối máy chủ thật (cauhinh.js › MAY_CHU) thì sửa dòng này. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>Đăng nhập</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="cauhinh.js"></script>
+<link rel="stylesheet" href="khung.css">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:var(--page);color:var(--mau-ink);font-family:var(--font)}
+form{width:100%;max-width:360px;background:var(--mau-card);border:1px solid var(--mau-line);border-radius:14px;padding:26px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh-1)}
+h1{margin:0;font-size:20px}
+p{margin:0;font-size:13.5px;color:var(--muted)}
+label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600}
+input{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--border-strong);border-radius:9px;background:var(--mau-card);color:inherit}
+button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;background:var(--brand);color:#fff;cursor:pointer}
+.thu{background:#FFF1C7;color:#7A5200;border-radius:9px;padding:10px 12px;font-size:13px}
+.loi{color:var(--bad-fg);font-size:13px;min-height:0}
+</style>
+</head>
+<body>
+<form id="mau" autocomplete="off">
+  <div><h1>Văn thư số hóa</h1><p id="tenCty"></p></div>
+  <div class="thu" id="baoThu">Bản chạy thử: chưa kiểm tra tài khoản. Gõ một tên bất kỳ rồi bấm <b>Đăng nhập</b>. Đừng gõ mật khẩu thật.</div>
+  <label>Tài khoản<input id="tk" type="text" autocomplete="username" required maxlength="40"></label>
+  <label>Mật khẩu<input id="mk" type="password" autocomplete="off"></label>
+  <div class="loi" id="loi" role="alert"></div>
+  <button type="submit">Đăng nhập</button>
+  <p>Tài khoản do đơn vị quản trị cấp, không tự đăng ký.</p>
+</form>
+<script>
+'use strict';
+document.getElementById('tenCty').textContent = CAU_HINH.TEN_CONG_TY;
+if (CAU_HINH.MAY_CHU) document.getElementById('baoThu').hidden = true;
+document.getElementById('mau').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var ten = document.getElementById('tk').value.trim(), mk = document.getElementById('mk');
+  if (!ten) return;
+  if (CAU_HINH.MAY_CHU) { document.getElementById('loi').textContent = 'Phần đăng nhập với máy chủ thật chưa làm.'; return; }
+  mk.value = '';                                    // bản thử không dùng và không giữ mật khẩu
+  try { sessionStorage.setItem('vtm_nguoi', ten); } catch (x) {}
+  var ve = new URLSearchParams(location.search).get('ve');
+  location.href = /^(index|tracuu)\.html$/.test(ve) ? ve : 'index.html';
+});
+</script>
+</body>
+</html>

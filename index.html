@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Bản chạy thử: chặn mọi kết nối ra ngoài. Khi nối máy chủ thật (cauhinh.js › MAY_CHU) thì sửa dòng này. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<title>Chạy AI đọc hồ sơ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f7a3d'/%3E%3Cpath d='M18 16h20l10 10v22H18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="cauhinh.js"></script>
+<script src="dulieu-mau.js"></script>
+<link rel="stylesheet" href="khung.css">
+<link rel="stylesheet" href="chayai.css">
+<link rel="stylesheet" href="nop.css">
+</head>
+<body>
+<header class="ck-top" id="ckTop"></header>
+<div class="ck-khung">
+<aside class="ck-ben" id="ckBen"></aside>
+<div class="ck-noi">
+<section class="man-ai" id="manAi">
+  <div id="aiNoiDung">
+    <div class="ai-dau">
+      <div class="ck-ph-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg></div>
+      <div class="ai-dau-chu"><h1>Chạy AI đọc hồ sơ</h1><p>AI đọc các file PDF trong thư mục Drive của từng phòng và điền thông tin vào kho tra cứu.</p></div>
+      <div class="day-nut">
+        <button class="btn chinh nho" id="aiThem" type="button">+ Thêm thư mục</button>
+        <button class="btn nho" id="aiThuLink" type="button">Thử một file</button>
+      </div>
+    </div>
+    <div class="ck-tabs" id="aiTabs" role="tablist" aria-label="Nội dung Chạy AI">
+      <button role="tab" data-aitab-chon="dk" class="chon" aria-selected="true">Tiến độ</button>
+      <button role="tab" data-aitab-chon="nf" aria-selected="false">Nộp file mới</button>
+      <button role="tab" data-aitab-chon="ls" aria-selected="false">Lịch sử chạy</button>
+      <button role="tab" data-aitab-chon="kh" aria-selected="false">Khoá AI <small>(quản trị)</small></button>
+    </div>
+    <div class="ai-muc" id="aiTienDo" data-aitab="dk">
+      <section class="ai-tt" id="aiTrangThai" aria-live="polite"></section>
+      <div class="ai-the" id="aiThe"></div>
+      <div class="ai-ds" id="aiDs"></div>
+      <p class="ai-capnhat"><span id="aiCapNhat"></span> <button class="btn nho" id="aiLamMoi" type="button">Làm mới</button></p>
+    </div>
+    <div class="ai-muc" id="aiMucKq" data-aitab="dk" hidden>
+      <div class="ai-muc-dau"><button class="btn nho" id="aiDongKq" type="button">← Quay lại</button><h2 id="aiTieuDeKq"></h2></div>
+      <div id="aiBaoCao"></div>
+      <div class="ai-loc">
+        <select id="aiLocTT" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="can_soat_xet">Cần soát xét</option>
+          <option value="da_trich">Đã trích</option><option value="loi">Lỗi</option><option value="bo_ho_so">Dòng bộ hồ sơ</option><option value="bo_qua">Bỏ qua (> 200 trang)</option></select>
+        <select id="aiLocCB" aria-label="Lọc cảnh báo"><option value="">Mọi cảnh báo</option><option value="so_hieu_khong_ro">Số hiệu không rõ</option>
+          <option value="doc_mot_phan">Đọc một phần</option><option value="dung_doc_som">Dừng đọc sớm</option><option value="qua_200_trang">Quá 200 trang</option><option value="nhieu_van_ban_trong_file">Nhiều văn bản trong file</option>
+          <option value="ngay_khong_ro">Ngày không rõ</option><option value="so_tien_khong_ro">Số tiền không rõ</option>
+          <option value="chat_luong_scan_kem">Chất lượng scan kém</option><option value="do_tin_cay_thap">Độ tin cậy thấp</option>
+          <option value="loai_chua_co_trong_danh_muc">Loại chưa có trong danh mục</option></select>
+        <input id="aiLocQ" type="search" placeholder="Tìm theo tên file, số hiệu, trích yếu" aria-label="Tìm trong kết quả">
+      </div>
+      <div class="ai-bang"><table><thead><tr><th>STT file</th><th>File</th><th>Trang</th><th>Loại · chi tiết</th><th>Số ký hiệu</th><th>Ngày</th><th>Trích yếu</th><th>Cần để ý</th><th>Trạng thái</th></tr></thead>
+        <tbody id="aiThanKq"></tbody></table></div>
+      <div class="phan-trang" id="aiPhanTrang"></div>
+    </div>
+    <div class="ai-muc" id="aiNop" data-aitab="nf"></div>
+    <div class="ai-muc" data-aitab="ls">
+      <div class="ai-muc-dau"><h2>Theo ngày</h2><span class="phu" id="aiTkPhu"></span></div>
+      <div class="ai-nk ai-tk" id="aiTk"><div>Đang tải…</div></div>
+    </div>
+    <div class="ai-muc" data-aitab="ls">
+      <div class="ai-muc-dau"><h2>Các đợt gần nhất</h2><span class="phu">Mỗi đợt dài khoảng 10 phút</span></div>
+      <div class="ai-nk" id="aiNk"></div>
+    </div>
+    <div class="ai-muc" data-aitab="kh">
+      <div id="aiLuotBang"></div>
+      <div class="ai-muc-dau"><h2>Danh sách khoá AI</h2><button class="btn nho" id="aiThemKhoa" type="button">+ Thêm khoá</button></div>
+      <div class="ai-nk ai-khoa-ds" id="aiKhoaDs"><div>Đang tải…</div></div>
+      <div class="goi-y-khoa">Khoá đứng trên được dùng trước; hết hạn mức thì tự chuyển khoá sau. Khoá "Trả phí" tính tiền theo bảng giá. Trang chỉ hiện 4 ký tự cuối.</div>
+    </div>
+  </div>
+</section>
+
+<div class="nen-ai-hop" id="aiNenHop" hidden><div class="ai-hop" id="aiHop" role="dialog" aria-modal="true"></div></div>
+
+</div>
+</div>
+<div class="thong-bao" id="thongBao" hidden></div>
+<script src="khung.js"></script>
+<script src="nop.js"></script>
+<script src="chayai.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<title>File mẫu</title>
+<style>
+body{margin:0;background:#E7EAE7;font-family:system-ui,sans-serif;color:#3A423C;padding:20px;display:flex;justify-content:center}
+div{background:#fff;width:100%;max-width:640px;min-height:80vh;box-shadow:0 2px 10px rgba(0,0,0,.12);padding:40px 32px;box-sizing:border-box;text-align:center}
+h1{font-size:18px;margin:60px 0 10px}p{margin:6px 0;font-size:14px;line-height:1.6}
+i{display:block;height:10px;background:#EDEFED;border-radius:5px;margin:16px auto;max-width:420px}
+</style>
+</head>
+<body>
+<div>
+  <h1>Trang giữ chỗ</h1>
+  <p>Bản chạy thử không có file thật.</p>
+  <p>Khi nối máy chủ, file PDF của hồ sơ sẽ hiện ở đây.</p>
+  <p id="ma"></p>
+  <i></i><i></i><i style="max-width:320px"></i><i></i><i style="max-width:260px"></i>
+</div>
+<script>document.getElementById('ma').textContent = 'Mã file: ' + (new URLSearchParams(location.search).get('id') || '');</script>
+</body>
+</html>
