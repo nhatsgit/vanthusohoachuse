@@ -58,6 +58,10 @@ function capNhatNop() {
 (function () {
   var nd = document.getElementById('aiNoiDung'), tabs = document.getElementById('aiTabs'), HOP = ['dk', 'nf', 'ls', 'kh'];
   if (!nd || !tabs) return;
+  if (!LA_QUAN_TRI) {   // người dùng thường: bỏ hẳn tab Khoá AI
+    HOP.pop();
+    $$('[data-aitab-chon="kh"], [data-aitab="kh"]').forEach(function (e) { e.remove(); });
+  }
   function chon(t) {
     if (HOP.indexOf(t) < 0) t = 'dk';
     nd.setAttribute('data-tab', t);
@@ -108,9 +112,10 @@ function veThongKeAi(d) {
 
 /* ---------- Khoá API ---------- */
 function tenModel(ma) { return ma === 'tu-dong' ? 'Tự động' : ma; }
-function napKhoaAi() { return goiAi('dsKhoa').then(veKhoaAi, function (e) { $('#aiKhoaDs').innerHTML = '<div class="loi">' + esc(e.message) + '</div>'; }); }
+function napKhoaAi() { return goiAi('dsKhoa').then(veKhoaAi, function (e) { if (LA_QUAN_TRI) $('#aiKhoaDs').innerHTML = '<div class="loi">' + esc(e.message) + '</div>'; }); }
 function veKhoaAi(d) {
   AI.khoa = d.khoa; AI.khoaDu = d;
+  if (!LA_QUAN_TRI) return veTienDo();   // người dùng thường chỉ cần số lượt đọc còn lại
   var gio = function (iso) { return new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); };
   $('#aiKhoaDs').innerHTML = d.khoa.length ? d.khoa.map(function (k, i) {
     var tt = !k.bat ? '<span class="ai-pill dung">Tắt</span>' : k.loiGiaiMa ? '<span class="ai-pill dung">Lỗi giải mã</span>'
@@ -359,9 +364,9 @@ function theThuMuc(d, r) {
   var bq = AI.boQua ? AI.boQua[r.tab] || 0 : 0, chung = d.dong.filter(function (x) { return x.tab === r.tab; }).length;
   chung = chung > 1 ? chung : 0;
   var ghi = tt === 'cho' ? 'Máy đọc lần lượt từ trên xuống, tới lượt máy tự đọc.' : tt === 'dung' && r.daXong ? 'Đang tạm dừng, bấm đọc sẽ tiếp tục từ chỗ dừng.' : tt === 'dung' ? 'Chưa đọc file nào.' : '';
-  var ct = [['Đọc bằng', tenModel(r.model)], ['Khoá được dùng', r.khoaDung && r.khoaDung.length ? r.khoaDung.join(', ') : 'mọi khoá đang bật'],
+  var ct = [['Đọc bằng', tenModel(r.model)]].concat(LA_QUAN_TRI ? [['Khoá được dùng', r.khoaDung && r.khoaDung.length ? r.khoaDung.join(', ') : 'mọi khoá đang bật']] : [], [
     ['File đọc lỗi (đã thử 2 lần)', so(r.soLoi)], ['Bảng kết quả', r.tab], ['Số đợt đã đọc', so(r.soLan) + ' đợt, ' + NF2.format(r.tongPhut) + ' phút'],
-    ['Đếm file lúc', r.demLuc ? lucAi(msVn(r.demLuc)) : 'chưa đếm'], ['Thông báo cuối', r.ketQuaCuoi ? r.ketQuaCuoi.slice(0, 300) + (r.ketQuaCuoi.length > 300 ? '…' : '') : '—'], ['Ghi chú', r.ghiChu || '—']];
+    ['Đếm file lúc', r.demLuc ? lucAi(msVn(r.demLuc)) : 'chưa đếm'], ['Thông báo cuối', r.ketQuaCuoi ? r.ketQuaCuoi.slice(0, 300) + (r.ketQuaCuoi.length > 300 ? '…' : '') : '—'], ['Ghi chú', r.ghiChu || '—']]);
   return '<article class="ai-tm ' + tt + (AI.vuaXong && AI.vuaXong.dong === r.dong && Date.now() - AI.vuaXong.luc < 1600 ? ' vua-xong' : '') + '"><div class="ai-tm-chu">' +
     '<div class="ai-tm-ten"><h3>' + esc(ghepDonVi(TEN_PHONG_AI[r.phong] || r.phong, r.congTy)) + '</h3><span class="ai-pill ' + tt + '">' + (tt === 'dung' && !r.daXong ? 'Chưa đọc' : NHAN_TT[tt]) + '</span>' +
     (phu ? '<small>' + esc(phu) + '</small>' : '') + '</div>' +
@@ -462,7 +467,7 @@ function hopChay(r, thu, moi) {   // moi: kết quả vừa bấm "Cập nhật"
 /** Ô tích chọn khoá cho một dòng: không tích khoá nào = dùng mọi khoá đang bật. */
 function chonKhoaHtml(daChon) {
   var ds = AI.khoa || [];
-  if (!ds.length) return '';
+  if (!LA_QUAN_TRI || !ds.length) return '';
   return '<div class="nhom-khoa"><span>Khoá AI được dùng <small>(không tích ô nào = dùng mọi khoá đang bật)</small></span><div class="ds-chk-khoa">' + ds.map(function (k) {
     var on = (daChon || []).indexOf(k.ten) >= 0;
     return '<label class="chk' + (k.bat ? '' : ' tat') + '"><input type="checkbox" data-khoa-dong="' + esc(k.ten) + '"' + (on ? ' checked' : '') + '> ' + esc(k.ten) +
@@ -484,7 +489,7 @@ function hopSua(r) {
         var sf = giaTriSoFile(h);
         if (sf !== 'Tất cả' && r.tongDrive && sf > r.tongDrive) return baoLoiHop(h, 'Số file phải từ 1 đến ' + so(r.tongDrive) + ' (tổng file PDF trong thư mục)');
         goiAi('capNhat', { dong: r.dong, model: $('#hopModel', h).value, soFile: giaTriSoFile(h),
-          ghiChu: $('#hopGhiChu', h).value, khoaDung: giaTriKhoa(h) }).then(function () { dongHopAi(); thongBao('Đã lưu cài đặt ' + tenGon(r)); lamMoiAi(); }, function (e) { baoLoiHop(h, e.message); });
+          ghiChu: $('#hopGhiChu', h).value, khoaDung: LA_QUAN_TRI ? giaTriKhoa(h) : undefined }).then(function () { dongHopAi(); thongBao('Đã lưu cài đặt ' + tenGon(r)); lamMoiAi(); }, function (e) { baoLoiHop(h, e.message); });
       };
     });
 }
@@ -572,7 +577,7 @@ function hopThem() {
       $('[data-hop="ok"]', h).onclick = function () {
         if (!$('#hopThuMuc', h).value.trim()) return baoLoiHop(h, 'Chọn thư mục có sẵn hoặc dán link thư mục Drive');
         goiAi('them', { thuMuc: $('#hopThuMuc', h).value, congTy: $('#hopCongTy', h).value, phong: $('#hopPhong', h).value, model: $('#hopModel', h).value,
-          soFile: giaTriSoFile(h), tab: $('#hopTab', h).value, ghiChu: $('#hopGhiChu', h).value, khoaDung: giaTriKhoa(h) })
+          soFile: giaTriSoFile(h), tab: $('#hopTab', h).value, ghiChu: $('#hopGhiChu', h).value, khoaDung: LA_QUAN_TRI ? giaTriKhoa(h) : undefined })
           .then(function () { dongHopAi(); thongBao('Đã thêm thư mục. Bấm "Đọc" ở thư mục đó để bắt đầu.'); lamMoiAi(); }, function (e) { baoLoiHop(h, e.message); });
       };
     });
@@ -655,8 +660,8 @@ function ganSuKienAi() {
   $('#aiLamMoi').onclick = function () { lamMoiAi(true).then(function () { thongBao('Đã làm mới'); }, function (e) { thongBao(e.message); }); };
   $('#aiThem').onclick = hopThem;
   $('#aiThuLink').onclick = hopThuLink;
-  $('#aiThemKhoa').onclick = hopThemKhoa;
-  $('#aiKhoaDs').addEventListener('click', function (e) {
+  if (LA_QUAN_TRI) $('#aiThemKhoa').onclick = hopThemKhoa;
+  if (LA_QUAN_TRI) $('#aiKhoaDs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-khoa]'); if (!b) return;
     var ten = b.dataset.ten, v = b.dataset.khoa;
     var xong = function (kq) { thongBao(kq.thongBao); napKhoaAi(); }, loi = function (er) { thongBao(er.message); napKhoaAi(); };

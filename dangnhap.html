@@ -27,7 +27,7 @@ button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;back
 <body>
 <form id="mau" autocomplete="off">
   <h1>Văn thư số hóa</h1>
-  <div class="thu" id="baoThu">Bản thử: chưa kiểm tra tài khoản. Gõ một tên bất kỳ rồi bấm <b>Đăng nhập</b>. Đừng gõ mật khẩu thật.</div>
+  <div class="thu" id="baoThu">Bản thử có 2 tài khoản: <b>admin</b> (quản trị) và <b>user</b> (người dùng). Mật khẩu gõ gì cũng được, đừng gõ mật khẩu thật.</div>
   <label>Tài khoản<input id="tk" type="text" autocomplete="username" required maxlength="40"></label>
   <label>Mật khẩu<input id="mk" type="password" autocomplete="off"></label>
   <div class="loi" id="loi" role="alert"></div>
@@ -39,11 +39,12 @@ button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;back
 if (CAU_HINH.MAY_CHU) document.getElementById('baoThu').hidden = true;
 document.getElementById('mau').addEventListener('submit', function (e) {
   e.preventDefault();
-  var ten = document.getElementById('tk').value.trim(), mk = document.getElementById('mk');
+  var ten = document.getElementById('tk').value.trim().toLowerCase(), mk = document.getElementById('mk');
   if (!ten) return;
   if (CAU_HINH.MAY_CHU) { document.getElementById('loi').textContent = 'Phần đăng nhập với máy chủ thật chưa làm.'; return; }
+  if (!TAI_KHOAN_THU.hasOwnProperty(ten)) { document.getElementById('loi').textContent = 'Bản thử chỉ có tài khoản admin hoặc user.'; return; }
   mk.value = '';                                    // bản thử không dùng và không giữ mật khẩu
-  try { sessionStorage.setItem('vtm_nguoi', ten); } catch (x) {}
+  try { sessionStorage.setItem('vtm_nguoi', ten); sessionStorage.setItem('vtm_vai', TAI_KHOAN_THU[ten]); } catch (x) {}
   var ve = new URLSearchParams(location.search).get('ve');
   location.href = /^(index|tracuu)\.html$/.test(ve) ? ve : 'index.html';
 });

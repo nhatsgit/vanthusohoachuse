@@ -15,6 +15,11 @@ var NHIEU_DON_VI = CAU_HINH.DON_VI.length > 1;
 /** "Phòng · Đơn vị"; chỉ có 1 đơn vị thì chỉ hiện phòng. */
 function ghepDonVi(phong, donVi) { return NHIEU_DON_VI && donVi ? phong + ' · ' + donVi : phong; }
 var CHU_KY = CAU_HINH.MAY_CHU ? 30 : 5;     // số giây giữa hai lần trang AI đọc tự làm mới
+var TAI_KHOAN_THU = { admin: 'quan_tri', user: 'nguoi_dung' };   // hai tài khoản dùng thử và vai của mỗi tài khoản
+/** Vai của người đang đăng nhập. Chỉ quản trị thấy phần khoá AI; đây mới là ẩn trên giao diện, máy chủ thật phải tự chặn. */
+var VAI = '';
+try { VAI = sessionStorage.getItem('vtm_vai') || ''; } catch (e) {}
+var LA_QUAN_TRI = VAI === 'quan_tri';
 
 (function () {
   'use strict';
@@ -23,9 +28,8 @@ var CHU_KY = CAU_HINH.MAY_CHU ? 30 : 5;     // số giây giữa hai lần trang
   document.documentElement.setAttribute('data-theme', theme);
   // Chưa đăng nhập thì về màn đăng nhập. Đây chỉ là điều hướng: việc chặn thật phải do máy chủ làm.
   if (/dangnhap\.html$/.test(location.pathname)) return;
-  var nguoi = '';
-  try { nguoi = sessionStorage.getItem('vtm_nguoi') || ''; } catch (e) { nguoi = 'khach'; }
-  if (!nguoi) location.replace('dangnhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'));
+  try { sessionStorage.getItem('vtm_vai'); } catch (e) { return; }   // trình duyệt chặn bộ nhớ: không đẩy qua lại hai trang
+  if (VAI !== 'quan_tri' && VAI !== 'nguoi_dung') location.replace('dangnhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'));
 })();
 
 /** Đường dẫn mở / tải một file hồ sơ, và khung xem nhanh. Bản thử chỉ có trang giữ chỗ. */

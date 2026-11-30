@@ -43,7 +43,7 @@
   function dongNgan() { document.body.classList.remove('ck-mo'); }
   document.getElementById('ckBurger').onclick = function () { document.body.classList.toggle('ck-mo'); };
   document.getElementById('nutRa').onclick = function () {
-    try { sessionStorage.removeItem('vtm_nguoi'); } catch (e) {}
+    try { sessionStorage.removeItem('vtm_nguoi'); sessionStorage.removeItem('vtm_vai'); } catch (e) {}
     location.href = 'dangnhap.html';
   };
   man.onclick = dongNgan;
