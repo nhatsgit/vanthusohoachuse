@@ -7,14 +7,14 @@ var CAU_HINH = {
     KH: 'Kế hoạch',
     KTH: 'Kỹ thuật'
   },
-  MAY_CHU: '',                              // địa chỉ máy chủ thật (vd https://vanthu.ten-mien.com). Để trống = chạy thử bằng dữ liệu giả
+  MAY_CHU: '',                              // địa chỉ máy chủ thật (vd https://vanthu.ten-mien.com). Để trống = thử bằng dữ liệu giả
   TEN_CO_DINH: []                           // gộp cách viết tên đơn vị: [[/mau-so-khop/, 'Tên chuẩn']]
 };
 var MAY_CHU = CAU_HINH.MAY_CHU || 'demo-api';
 var NHIEU_DON_VI = CAU_HINH.DON_VI.length > 1;
 /** "Phòng · Đơn vị"; chỉ có 1 đơn vị thì chỉ hiện phòng. */
 function ghepDonVi(phong, donVi) { return NHIEU_DON_VI && donVi ? phong + ' · ' + donVi : phong; }
-var CHU_KY = CAU_HINH.MAY_CHU ? 30 : 5;     // số giây giữa hai lần trang Chạy AI tự làm mới
+var CHU_KY = CAU_HINH.MAY_CHU ? 30 : 5;     // số giây giữa hai lần trang AI đọc tự làm mới
 
 (function () {
   'use strict';
@@ -28,7 +28,7 @@ var CHU_KY = CAU_HINH.MAY_CHU ? 30 : 5;     // số giây giữa hai lần trang
   if (!nguoi) location.replace('dangnhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'));
 })();
 
-/** Đường dẫn mở / tải một file hồ sơ, và khung xem nhanh. Bản chạy thử chỉ có trang giữ chỗ. */
+/** Đường dẫn mở / tải một file hồ sơ, và khung xem nhanh. Bản thử chỉ có trang giữ chỗ. */
 function linkFile(id, tai) {
   return CAU_HINH.MAY_CHU ? MAY_CHU + '/api/file/' + encodeURIComponent(id) + (tai ? '?tai=1' : '') : 'xemfile.html?id=' + encodeURIComponent(id);
 }

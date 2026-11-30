@@ -11,7 +11,7 @@
   function svg(t) { return '<svg ' + nv + '>' + (HINH[t] || '') + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var MENU = [
-    { id: 'ai', ten: 'Chạy AI', hinh: 'ai', link: 'index.html' },
+    { id: 'ai', ten: 'AI đọc', hinh: 'ai', link: 'index.html' },
     { id: 'tracuu', ten: 'Tra cứu hồ sơ', hinh: 'kho', link: 'tracuu.html' }
   ];
   var dangO = '';

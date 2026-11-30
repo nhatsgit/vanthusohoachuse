@@ -711,7 +711,7 @@ function benXN() {
     '<button type="button" class="nut chinh nut-xem" style="flex:1;justify-content:center" data-ct="' + esc(d.id) + '" data-tu-xn="1" title="Xem đầy đủ chi tiết văn bản đang xem">' + IC.mo + 'Chi tiết</button>' +
     (b && X.caBo ? btnIc('data-act="taiBo"', IC_TAI, 'Tải cả bộ (' + b.nFile + ' file)', 'bo') : aIc(linkTai(d.driveId), IC_TAI, 'Tải xuống file này')) +
     aIc(linkXem(d.driveId), IC_DRIVE, 'Mở file đang xem') + '</div>' +
-    '<span style="font-size:12px;color:var(--chu-4)">' + (CAU_HINH.MAY_CHU ? 'Xem và tải cần tài khoản có quyền xem hồ sơ.' : 'Bản chạy thử: chưa có file thật.') + '</span></div>';
+    '<span style="font-size:12px;color:var(--chu-4)">' + (CAU_HINH.MAY_CHU ? 'Xem và tải cần tài khoản có quyền xem hồ sơ.' : 'Bản thử: chưa có file thật.') + '</span></div>';
 }
 function popupXN() {
   var X = S.xn, b = X.bo ? BO[X.bo] : null, d = timDoc(X.id) || (b && b.ds[0]);

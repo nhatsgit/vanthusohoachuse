@@ -1,4 +1,4 @@
-/* MÁY CHỦ GIẢ cho bản chạy thử: trả dữ liệu bịa ngay trong trình duyệt, không gửi gì ra ngoài.
+/* MÁY CHỦ GIẢ cho bản thử: trả dữ liệu bịa ngay trong trình duyệt, không gửi gì ra ngoài.
    Mọi tên công ty, người, số hiệu, số tiền ở đây đều là giả. Tải lại trang thì dữ liệu về như ban đầu.
    Khi khai CAU_HINH.MAY_CHU (máy chủ thật) thì tệp này tự tắt. Hình dạng dữ liệu ở đây là mẫu cho máy chủ thật. */
 (function () {
@@ -97,8 +97,8 @@
     if (r) r.dangKhoa = true;
   }
   var KHOA = [
-    { ten: 'Khoá mẫu 1', cuoi: 'MAU1', uuTien: 1, bat: true, ghiChu: 'Khoá giả', goi: 'mien_phi', models: MODEL.slice(), loiGiaiMa: false, nghi: [] },
-    { ten: 'Khoá mẫu 2', cuoi: 'MAU2', uuTien: 2, bat: false, ghiChu: 'Khoá giả', goi: 'tra_phi', models: ['model-nhanh'], loiGiaiMa: false, nghi: [] }
+    { ten: 'Khoá mẫu 1', cuoi: 'MAU1', uuTien: 1, bat: true, ghiChu: 'Khoá giả', models: MODEL.slice(), loiGiaiMa: false, nghi: [] },
+    { ten: 'Khoá mẫu 2', cuoi: 'MAU2', uuTien: 2, bat: false, ghiChu: 'Khoá giả', models: ['model-nhanh'], loiGiaiMa: false, nghi: [] }
   ];
   function timDong(n) { var r = DONG.filter(function (x) { return x.dong === Number(n); })[0]; if (!r) throw new Error('Không có thư mục này'); return r; }
   function timKhoa(t) { var k = KHOA.filter(function (x) { return x.ten === t; })[0]; if (!k) throw new Error('Không có khoá này'); return k; }
@@ -139,16 +139,15 @@
       return { theoNgay: ra.reverse(), luot: luot, soLo: soLo };
     },
     dsKhoa: function () {
-      return { khoa: KHOA.map(function (k) { return Object.assign({}, k); }), model: MODEL, modelGoi: { mien_phi: MODEL, tra_phi: ['model-nhanh'] }, hanMuc: HAN_MUC,
+      return { khoa: KHOA.map(function (k) { return Object.assign({}, k); }), model: MODEL, hanMuc: HAN_MUC,
         luot: { 'Khoá mẫu 1': { 'model-nhanh': { n: 214, vao: 2100000, ra: 236000, tc: 2 }, 'model-ky': { n: 37, vao: 380000, ra: 41000, tc: 0 } } },
         lamMoiLuc: new Date(Math.ceil((Date.now() - 8 * 3600000) / 86400000) * 86400000 + 8 * 3600000).toISOString() };
     },
-    themKhoa: function () { throw new Error('Bản chạy thử không nhận khoá. Đừng dán khoá thật vào trang này.'); },
+    themKhoa: function () { throw new Error('Bản thử không nhận khoá. Đừng dán khoá thật vào trang này.'); },
     thuKhoa: function (p) { return { thongBao: timKhoa(p.ten).ten + ': thử đạt (giả lập)' }; },
     suaKhoa: function (p) {
       var k = timKhoa(p.ten), i = KHOA.indexOf(k);
       if (p.bat !== undefined) k.bat = !!p.bat;
-      if (p.goi) k.goi = p.goi;
       if (p.models) k.models = p.models;
       if (p.ghiChu !== undefined) k.ghiChu = p.ghiChu;
       var j = p.len ? i - 1 : p.xuong ? i + 1 : i;
@@ -158,10 +157,10 @@
     xoaKhoa: function (p) { KHOA.splice(KHOA.indexOf(timKhoa(p.ten)), 1); return { thongBao: 'Đã xoá khoá ' + p.ten }; },
     chay: function (p) {
       var r = timDong(p.dong);
-      if (r.dangKhoa) return { dangDoc: true, thongBao: 'Đợt đọc đang chạy' };
+      if (r.dangKhoa) return { dangDoc: true, thongBao: 'Máy đang đọc' };
       if (p.model) r.model = p.model;
       r.trangThai = r.daXong >= r.tongDrive ? 'Xong' : 'Chạy'; r.ketQuaCuoi = ''; lucDoc = Date.now(); xepHang();
-      return { thongBao: 'Đã bật chạy' };
+      return { thongBao: 'Đã bắt đầu đọc' };
     },
     thu: function (p) {
       var r = timDong(p.dong);
@@ -252,7 +251,7 @@
     var u = new URL(url, 'http://mau.invalid/'), than = tuyChon && tuyChon.body ? JSON.parse(tuyChon.body) : null;
     if (/\/api\/ai$/.test(u.pathname)) {
       tien_();
-      if (!LENH.hasOwnProperty(than.lenh)) throw new Error('Bản chạy thử chưa có lệnh này');
+      if (!LENH.hasOwnProperty(than.lenh)) throw new Error('Bản thử chưa có lệnh này');
       return LENH[than.lenh](than);
     }
     if (/\/api\/nop$/.test(u.pathname)) {
@@ -265,7 +264,7 @@
       if (!phong) throw new Error('Không có phòng này');
       return { cot: COT, ds: khoPhong(phong).map(function (d) { return COT.map(function (c) { return d[c] === undefined ? '' : d[c]; }); }) };
     }
-    throw new Error('Bản chạy thử chưa có địa chỉ này');
+    throw new Error('Bản thử chưa có địa chỉ này');
   }
   var fetchThat = window.fetch.bind(window);
   window.fetch = function (url, tuyChon) {

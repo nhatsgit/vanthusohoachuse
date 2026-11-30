@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<!-- Bản chạy thử: chặn mọi kết nối ra ngoài. Khi nối máy chủ thật (cauhinh.js › MAY_CHU) thì sửa dòng này. -->
+<!-- Bản thử: chặn mọi kết nối ra ngoài. Khi nối máy chủ thật (cauhinh.js › MAY_CHU) thì sửa dòng này. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
-<title>Chạy AI đọc hồ sơ</title>
+<title>AI đọc hồ sơ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f7a3d'/%3E%3Cpath d='M18 16h20l10 10v22H18z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,16 +26,16 @@
   <div id="aiNoiDung">
     <div class="ai-dau">
       <div class="ck-ph-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg></div>
-      <div class="ai-dau-chu"><h1>Chạy AI đọc hồ sơ</h1><p>AI đọc các file PDF trong thư mục Drive của từng phòng và điền thông tin vào kho tra cứu.</p></div>
+      <div class="ai-dau-chu"><h1>AI đọc hồ sơ</h1><p>AI đọc các file PDF trong thư mục Drive của từng phòng và điền thông tin vào kho tra cứu.</p></div>
       <div class="day-nut">
         <button class="btn chinh nho" id="aiThem" type="button">+ Thêm thư mục</button>
         <button class="btn nho" id="aiThuLink" type="button">Thử một file</button>
       </div>
     </div>
-    <div class="ck-tabs" id="aiTabs" role="tablist" aria-label="Nội dung Chạy AI">
+    <div class="ck-tabs" id="aiTabs" role="tablist" aria-label="Nội dung AI đọc">
       <button role="tab" data-aitab-chon="dk" class="chon" aria-selected="true">Tiến độ</button>
       <button role="tab" data-aitab-chon="nf" aria-selected="false">Nộp file mới</button>
-      <button role="tab" data-aitab-chon="ls" aria-selected="false">Lịch sử chạy</button>
+      <button role="tab" data-aitab-chon="ls" aria-selected="false">Lịch sử đọc</button>
       <button role="tab" data-aitab-chon="kh" aria-selected="false">Khoá AI <small>(quản trị)</small></button>
     </div>
     <div class="ai-muc" id="aiTienDo" data-aitab="dk">
@@ -74,7 +74,7 @@
       <div id="aiLuotBang"></div>
       <div class="ai-muc-dau"><h2>Danh sách khoá AI</h2><button class="btn nho" id="aiThemKhoa" type="button">+ Thêm khoá</button></div>
       <div class="ai-nk ai-khoa-ds" id="aiKhoaDs"><div>Đang tải…</div></div>
-      <div class="goi-y-khoa">Khoá đứng trên được dùng trước; hết hạn mức thì tự chuyển khoá sau. Khoá "Trả phí" tính tiền theo bảng giá. Trang chỉ hiện 4 ký tự cuối.</div>
+      <div class="goi-y-khoa">Khoá đứng trên được dùng trước; hết lượt đọc thì tự chuyển khoá sau. Trang chỉ hiện 4 ký tự cuối.</div>
     </div>
   </div>
 </section>

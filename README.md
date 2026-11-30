@@ -1,8 +1,8 @@
 # Văn thư số hóa — giao diện
 
-Giao diện gồm: **đăng nhập**, **Chạy AI đọc hồ sơ** (có tab nộp file mới) và **Tra cứu hồ sơ**.
+Giao diện gồm: **đăng nhập**, **AI đọc hồ sơ** (có tab nộp file mới) và **Tra cứu hồ sơ**.
 
-## Đang là bản chạy thử
+## Đang là bản thử
 
 - Toàn bộ dữ liệu là **giả**, tạo ngay trong trình duyệt (`dulieu-mau.js`). Tải lại trang là về như cũ.
 - Trang **không kết nối máy chủ hay cơ sở dữ liệu nào**; mỗi trang chặn kết nối ra ngoài bằng `connect-src 'none'`. Chỉ tải phông chữ từ Google Fonts.
@@ -13,7 +13,7 @@ Giao diện gồm: **đăng nhập**, **Chạy AI đọc hồ sơ** (có tab n�
 
 Vào **Settings → Pages → Build and deployment**, chọn **Deploy from a branch**, nhánh `main`, thư mục `/ (root)`, bấm **Save**. Chờ khoảng một phút rồi mở địa chỉ GitHub hiện ra.
 
-## Chạy thử trên máy
+## Mở thử trên máy
 
 Mở bằng một máy chủ tĩnh bất kỳ trong thư mục này, ví dụ `npx serve .`.
 
