@@ -36,7 +36,7 @@ button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:9px;back
 </form>
 <script>
 'use strict';
-document.getElementById('tenCty').textContent = CAU_HINH.TEN_CONG_TY;
+document.getElementById('tenCty').textContent = CAU_HINH.TEN_DAY_DU || CAU_HINH.TEN_CONG_TY;
 if (CAU_HINH.MAY_CHU) document.getElementById('baoThu').hidden = true;
 document.getElementById('mau').addEventListener('submit', function (e) {
   e.preventDefault();

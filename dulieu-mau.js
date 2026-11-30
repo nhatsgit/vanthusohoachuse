@@ -16,7 +16,8 @@
   /* ---------- văn bản giả ---------- */
   var DOI_TAC = ['Công ty Mẫu An Phát', 'Công ty Mẫu Bình Minh', 'Công ty Mẫu Hoà Hưng', 'Công ty Mẫu Tân Tiến', 'Cửa hàng Mẫu Số 5'];
   var NGUOI = ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C', 'Phạm Thị D'];
-  var VIEC = ['mua văn phòng phẩm', 'thuê xe đưa đón nhân viên', 'sửa chữa nhà kho', 'cung cấp máy tính', 'bảo trì máy phát điện', 'mua vật tư sản xuất', 'vệ sinh văn phòng', 'lắp đặt camera'];
+  var VIEC = ['mua phân bón cho vườn cây', 'sửa chữa đường lô cao su', 'thu mua mủ nguyên liệu', 'bảo trì dây chuyền chế biến', 'cung cấp bao bì đóng gói mủ', 'tái canh vườn cây', 'kiểm định chất lượng mủ', 'sửa chữa nhà làm việc'];
+  var DON_VI_MAU = 'Đơn vị Mẫu';
   var LOAI = [
     ['Công văn', 'CV', 'V/v đề nghị phối hợp {viec}', 0], ['Quyết định', 'QĐ', 'Quyết định phê duyệt kế hoạch {viec}', 0], ['Tờ trình', 'TTr', 'Tờ trình xin chủ trương {viec}', 1],
     ['Thông báo', 'TB', 'Thông báo lịch {viec}', 0], ['Hợp đồng', 'HĐ', 'Hợp đồng {viec}', 1], ['Biên bản', 'BB', 'Biên bản nghiệm thu {viec}', 1],
@@ -25,10 +26,10 @@
   function vanBan(phong, i, loai, viec, doiTac, nam, thang, ngay) {
     var coTien = loai[3] && ngau(5) > 0, so = coTien ? (ngau(900) + 12) * 150000 : 0;
     var mauSo = (i % 11 === 7) ? '' : hai(ngau(60) + 1) + '/' + nam + '/' + loai[1] + '-' + phong;
-    var noiBan = loai[1] === 'HD' || loai[1] === 'HĐ' ? doiTac : CAU_HINH.TEN_CONG_TY;
+    var noiBan = loai[1] === 'HD' || loai[1] === 'HĐ' ? doiTac : DON_VI_MAU;
     return {
       loai: loai[0], soKyHieu: mauSo, ngayIso: nam + '-' + hai(thang) + '-' + hai(ngay), nam: nam, ngay: hai(ngay) + '/' + hai(thang) + '/' + nam,
-      trichYeu: loai[2].replace('{viec}', viec) + ' (mẫu)', coQuan: noiBan, doiTacB: noiBan === doiTac ? CAU_HINH.TEN_CONG_TY : (loai[3] ? doiTac : ''),
+      trichYeu: loai[2].replace('{viec}', viec) + ' (mẫu)', coQuan: noiBan, doiTacB: noiBan === doiTac ? DON_VI_MAU : (loai[3] ? doiTac : ''),
       giaTri: so ? tien(so) : '', tienSo: so, nguoiKy: chon(NGUOI)
     };
   }
@@ -69,7 +70,7 @@
     dongMau(3, PHONG[1] || PHONG[0], 'Chạy', 860, 2400, { dangKhoa: true }),
     dongMau(4, PHONG[2] || PHONG[0], 'Chạy', 120, 640),
     dongMau(5, PHONG[3] || PHONG[0], 'Dừng', 0, 310)
-  ].slice(0, PHONG.length);
+  ].slice(0, PHONG.length).concat(PHONG.slice(4).map(function (p, i) { return dongMau(6 + i, p, 'Dừng', 0, 180 + i * 95); }));
   var NK = [], lucDoc = Date.now(), soLo = 0;
   function ghiNhatKy(r, soFile, giay, luc, ghiChu) {
     soLo++;

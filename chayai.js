@@ -249,7 +249,7 @@ function kiemCho(d) {
 
 /* ---------- Tiến độ: một khung trạng thái chung, số liệu, rồi từng thư mục theo nhóm ---------- */
 var TEN_PHONG_AI = CAU_HINH.PHONG;
-function oChon(ds) { return ds.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join(''); }
+function oChon(ds) { return ds.map(function (x) { return '<option value="' + esc(x) + '">' + esc(CAU_HINH.PHONG[x] || x) + '</option>'; }).join(''); }
 var NHAN_TT = { gui: 'Đang gửi lệnh', chay: 'Đang đọc', cho: 'Xếp hàng', nghi: 'Hết lượt AI', ngat: 'Bị ngắt', dung: 'Tạm dừng', xong: 'Đã đọc xong' };
 /** "2026-11-28 21:01:29" (giờ VN) -> mốc thời gian; không đọc được thì 0. */
 function msVn(s) { return Date.parse(String(s || '').slice(0, 19).replace(' ', 'T') + '+07:00') || 0; }

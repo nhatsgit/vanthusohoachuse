@@ -5,7 +5,7 @@
   var N = { ct: CAU_HINH.DON_VI.length === 1 ? CAU_HINH.DON_VI[0] : '', pb: '', cach: 'may', du: null, loi: '', dangTai: false, tai: [], bao: [], hang: [], dangDoc: '', mo: '', kq: {} };
   var khung = null, henTai = null;
   var $n = function (s) { return khung.querySelector(s); };
-  try { var luu = (localStorage.getItem('vtm_nop_pv') || '').split('|'); N.ct = luu[0] || N.ct; N.pb = luu[1] || ''; } catch (e) {}
+  try { var luu = (localStorage.getItem('vtm_nop_pv') || '').split('|'); if (CAU_HINH.DON_VI.indexOf(luu[0]) >= 0) N.ct = luu[0]; if (CAU_HINH.PHONG.hasOwnProperty(luu[1])) N.pb = luu[1]; } catch (e) {}
 
   var CHIP = { 'Đã đọc': 'xong', 'Đang đọc': 'dang', 'Chờ đọc': 'cho', 'Chờ lượt': 'luot', 'Lỗi': 'loi', 'Bỏ qua': 'luot', 'Trùng': 'cho' };
   var linkXem = function (id) { return linkFile(id); };
@@ -94,7 +94,7 @@
   /* ---------- vẽ ---------- */
   function chonPv() {
     var ct = CAU_HINH.DON_VI, pb = Object.keys(CAU_HINH.PHONG);
-    var o = function (id, nhan, ds, v) { return '<label class="nop-nhan">' + nhan + '<select class="o" id="' + id + '"><option value="">Chọn…</option>' + ds.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>'; };
+    var o = function (id, nhan, ds, v) { return '<label class="nop-nhan">' + nhan + '<select class="o" id="' + id + '"><option value="">Chọn…</option>' + ds.map(function (x) { return '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + (CAU_HINH.PHONG[x] || x) + '</option>'; }).join('') + '</select></label>'; };
     return o('nopCt', 'Công ty', ct, N.ct) + o('nopPb', 'Phòng', pb, N.pb);
   }
   function veGui() {
