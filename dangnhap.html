@@ -46,7 +46,7 @@ document.getElementById('mau').addEventListener('submit', function (e) {
   mk.value = '';                                    // bản thử không dùng và không giữ mật khẩu
   try { sessionStorage.setItem('vtm_nguoi', ten); sessionStorage.setItem('vtm_vai', TAI_KHOAN_THU[ten]); } catch (x) {}
   var ve = new URLSearchParams(location.search).get('ve');
-  location.href = /^(index|tracuu)\.html$/.test(ve) ? ve : 'index.html';
+  location.href = /^(index|tracuu)\.html(\?[^#]*)?$/.test(ve) ? ve : 'index.html';
 });
 </script>
 </body>

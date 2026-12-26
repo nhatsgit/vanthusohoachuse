@@ -21,6 +21,9 @@ i{display:block;height:10px;background:#EDEFED;border-radius:5px;margin:16px aut
   <p id="ma"></p>
   <i></i><i></i><i style="max-width:320px"></i><i></i><i style="max-width:260px"></i>
 </div>
-<script>document.getElementById('ma').textContent = 'Mã file: ' + (new URLSearchParams(location.search).get('id') || '');</script>
+<script>
+var p = new URLSearchParams(location.search), tu = p.get('tu'), den = p.get('den');
+document.getElementById('ma').textContent = 'Mã file: ' + (p.get('id') || '') + (tu ? ' · trang ' + tu + (den !== tu ? '–' + den : '') : '');
+</script>
 </body>
 </html>

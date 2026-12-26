@@ -41,6 +41,9 @@
 .nop-tt.loi{background:var(--bad-bg);color:var(--bad-fg)}
 .nop-kq{padding:4px 14px 14px;background:var(--soft);border-top:1px solid var(--mau-line);font-size:14px}
 .nop-kq article{margin-top:10px;padding:10px 12px;border:1px solid var(--mau-line);border-radius:10px;background:var(--mau-card)}
+.nop-soat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px;background:var(--soft);border-top:1px solid var(--mau-line);font-size:14px}
+.nop-soat label{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.nop-soat input{min-height:38px;width:200px;max-width:100%}
 .nop-kq h4{margin:0 0 4px;font-size:14px}
 .nop-kq p{margin:6px 0}
 .nop-kq dl{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:2px 12px;margin:6px 0;font-size:13px}

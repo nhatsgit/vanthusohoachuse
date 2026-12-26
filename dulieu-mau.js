@@ -34,12 +34,17 @@
   }
   var COT = ['id', 'loai', 'soKyHieu', 'ngayIso', 'nam', 'ngay', 'trichYeu', 'tenFile', 'coQuan', 'doiTacB', 'giaTri', 'tienSo', 'soTrang', 'tongTrangFile', 'trangTu', 'trangDen', 'driveId', 'tenHoSo', 'thung', 'loai1'];
   var KHO = {};
+  /** Tên file kiểu máy scan: MAU_<phòng>_T<thùng>_<máy>_<ngày>_<số>.pdf; vài file tên tự đặt để thử cả trường hợp đó. */
+  function tenScan(phong, f) {
+    if (f % 29 === 0) return 'Ho so tu dat ten ' + f + ' (mau).pdf';
+    return 'MAU_' + phong + '_T' + hai(1 + Math.floor(f / 20)) + '_00' + (1 + f % 2) + '_' + hai(1 + Math.floor(f / 8)) + '112026_' + ('000' + f).slice(-4) + '.pdf';
+  }
   function khoPhong(phong) {
     if (KHO[phong]) return KHO[phong];
     var ds = [], vi = PHONG.indexOf(phong), tongFile = [84, 126, 66, 48][vi % 4];
     hat = 977 + vi * 131;
     for (var f = 1; f <= tongFile; f++) {
-      var fileId = 'mau-' + phong + '-' + f, ten = 'MAU_' + phong + '_' + ('000' + f).slice(-4) + '.pdf';
+      var fileId = 'mau-' + phong + '-' + f, ten = tenScan(phong, f);
       var nam = 2021 + ngau(6), thang = nam === 2026 ? ngau(11) + 1 : ngau(12) + 1, ngay = ngau(27) + 1, viec = chon(VIEC), dt = chon(DOI_TAC);
       var laBo = f % 7 === 0, soVb = laBo ? 3 + ngau(3) : 1, trang = 1, tong = 0, phan = [];
       for (var k = 0; k < soVb; k++) phan.push(1 + ngau(4));
@@ -224,9 +229,10 @@
     { ma: 'N-MAU-1', fileId: 'mau-nop-1', ten: 'To trinh mau.pdf', luc: gioVn(Date.now() - 90000000), congTy: DV, phong: PHONG[1] || PHONG[0], nguon: 'Link Drive', mb: 0.6, trangThai: 'Chờ đọc', soVb: 0, ghiChu: '' }
   ];
   var dangTaiLen = {}, soNop = 2;
+  NOP.forEach(function (x) { x.nguoiSoat = x.lucSoat = ''; });
   function themNop(o) {
     soNop++;
-    var x = Object.assign({ ma: 'N-MAU-' + soNop, fileId: 'mau-nop-' + soNop, luc: gioVn(), trangThai: 'Chờ đọc', soVb: 0, ghiChu: '' }, o);
+    var x = Object.assign({ ma: 'N-MAU-' + soNop, fileId: 'mau-nop-' + soNop, luc: gioVn(), trangThai: 'Chờ đọc', soVb: 0, ghiChu: '', nguoiSoat: '', lucSoat: '' }, o);
     NOP.unshift(x);
     return x;
   }
@@ -239,7 +245,11 @@
     taiLen: function (p) { var ma = 'demo:' + (++soNop); dangTaiLen[ma] = { ten: p.ten, mb: p.kichThuoc / 1048576, congTy: p.congTy, phong: p.phong, nguon: 'Từ máy' }; return { url: ma }; },
     ghiNhan: function (p) { var o = dangTaiLen[p.fileId]; if (!o) throw new Error('Không thấy file vừa tải'); delete dangTaiLen[p.fileId]; return themNop(o); },
     lienKet: function (p) { return { them: [themNop({ ten: 'File tu link (mau).pdf', mb: 0.9, congTy: p.congTy, phong: p.phong, nguon: 'Link Drive' })], boQua: [], conLai: 0, tong: 1 }; },
-    doc: function (p) { var x = timNop(p.ma); x.trangThai = 'Đã đọc'; x.soVb = 2; return Object.assign({}, x); }
+    doc: function (p) { var x = timNop(p.ma); x.trangThai = 'Đã đọc'; x.soVb = 2; return Object.assign({}, x); },
+    soat: function (p) {
+      var x = timNop(p.ma); if (x.trangThai !== 'Đã đọc') throw new Error('File chưa đọc xong');
+      x.nguoiSoat = p.bo ? '' : (LA_QUAN_TRI ? 'admin' : 'user'); x.lucSoat = p.bo ? '' : gioVn(); return Object.assign({}, x);
+    }
   };
   function ketQuaNop(ma) {
     var x = timNop(ma), ds = khoPhong(x.phong).slice(0, x.soVb || 0);

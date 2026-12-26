@@ -8,6 +8,7 @@ var CAU_HINH = {
     KTH: 'Kỹ thuật'
   },
   MAY_CHU: '',                              // địa chỉ máy chủ thật (vd https://vanthu.ten-mien.com). Để trống = thử bằng dữ liệu giả
+  TEN_MINH: ['Đơn vị'],                 // tên đơn vị mình, để không coi là "cùng đối tác" khi gợi ý hồ sơ liên quan
   TEN_CO_DINH: []                           // gộp cách viết tên đơn vị: [[/mau-so-khop/, 'Tên chuẩn']]
 };
 var MAY_CHU = CAU_HINH.MAY_CHU || 'demo-api';
@@ -29,11 +30,12 @@ var LA_QUAN_TRI = VAI === 'quan_tri';
   // Chưa đăng nhập thì về màn đăng nhập. Đây chỉ là điều hướng: việc chặn thật phải do máy chủ làm.
   if (/dangnhap\.html$/.test(location.pathname)) return;
   try { sessionStorage.getItem('vtm_vai'); } catch (e) { return; }   // trình duyệt chặn bộ nhớ: không đẩy qua lại hai trang
-  if (VAI !== 'quan_tri' && VAI !== 'nguoi_dung') location.replace('dangnhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'));
+  if (VAI !== 'quan_tri' && VAI !== 'nguoi_dung') location.replace('dangnhap.html?ve=' + encodeURIComponent((location.pathname.split('/').pop() || 'index.html') + location.search));
 })();
 
 /** Đường dẫn mở / tải một file hồ sơ, và khung xem nhanh. Bản thử chỉ có trang giữ chỗ. */
 function linkFile(id, tai) {
   return CAU_HINH.MAY_CHU ? MAY_CHU + '/api/file/' + encodeURIComponent(id) + (tai ? '?tai=1' : '') : 'xemfile.html?id=' + encodeURIComponent(id);
 }
-function linkKhung(id) { return linkFile(id); }
+/** Có tu, den thì chỉ xem các trang đó của file (máy chủ cắt sẵn). */
+function linkKhung(id, tu, den) { var l = linkFile(id); return tu && den ? l + (l.indexOf('?') < 0 ? '?' : '&') + 'tu=' + tu + '&den=' + den : l; }
